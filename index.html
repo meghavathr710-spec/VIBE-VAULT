@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIBE VAULT — Telugu Music</title>
+<style>
+:root{--bg:#090b0a;--panel:#141815;--panel2:#1c221e;--green:#1ed760;--muted:#a7b0a9;--white:#f5f7f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px Arial,sans-serif;padding-bottom:100px}
+header{padding:22px 18px 14px;background:linear-gradient(120deg,#14251a,#0b0e0c)}
+.brand{font-size:25px;font-weight:900;letter-spacing:1px}.brand span{color:var(--green)}
+.tag{color:#c3cec6;margin-top:6px;font-size:13px}
+main{max-width:1050px;margin:auto;padding:16px}
+.search{display:flex;gap:8px;margin:12px 0 20px}
+input[type=search]{width:100%;border:0;border-radius:30px;background:#fff;color:#111;padding:14px 18px;font-size:15px;outline:none}
+button,.filelabel{border:0;border-radius:24px;padding:12px 16px;background:var(--green);color:#071009;font-weight:700;cursor:pointer}
+h2{font-size:19px;margin:22px 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.hero{background:linear-gradient(120deg,#1b3825,#17231b 60%,#111713);padding:22px;border-radius:18px}
+.hero h1{font-size:26px;margin:0 0 8px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:#29342d;color:#dce7df;padding:8px 12px;border-radius:20px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.card{background:var(--panel);padding:12px;border-radius:12px;min-width:0}
+.cover{aspect-ratio:1;background:linear-gradient(135deg,#244832,#17221a);border-radius:9px;display:grid;place-items:center;font-size:40px;margin-bottom:10px}
+.card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card small{color:var(--muted)}
+.row{display:flex;align-items:center;gap:12px}.row .grow{flex:1;min-width:0}
+.track{background:var(--panel);padding:11px;border-radius:10px;margin:8px 0;display:flex;align-items:center;gap:10px}
+.track .name{font-weight:700}.track .sub{color:var(--muted);font-size:12px;margin-top:4px}
+.track button{padding:9px 13px}
+.filelabel{display:inline-block;margin-top:10px}
+input[type=file]{display:none}
+.player{position:fixed;bottom:0;left:0;right:0;background:#18201b;border-top:1px solid #344239;padding:12px 16px;z-index:5}
+.playerinner{max-width:1050px;margin:auto;display:flex;align-items:center;gap:12px}
+.playbtn{width:42px;height:42px;border-radius:50%;padding:0;font-size:18px}
+#now{font-size:13px;min-width:90px}.controls{flex:1;min-width:0}
+input[type=range]{width:100%;accent-color:var(--green)}
+#time{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
+footer{text-align:center;color:#758078;font-size:11px;padding:25px 10px}
+@media(min-width:700px){header{padding-left:max(22px,calc((100% - 1018px)/2));padding-right:max(22px,calc((100% - 1018px)/2))}}
+</style>
+</head>
+<body>
+<header><div class="brand">VIBE <span>VAULT</span> 🎵</div><div class="tag">Your Telugu Music Destination</div></header>
+<main>
+<section class="hero">
+<h1>Feel every beat.</h1>
+<div class="muted">Discover Telugu melodies, classics and new favourites.</div>
+<div class="chips"><span class="chip">Old Telugu</span><span class="chip">90s Hits</span><span class="chip">Love Songs</span><span class="chip">Melody</span><span class="chip">Latest</span></div>
+</section>
+<div class="search"><input id="search" type="search" placeholder="Search songs, movies, singers…" aria-label="Search music"></div>
+<h2>Explore your music</h2>
+<div class="grid">
+<div class="card"><div class="cover">🎼</div><b>Old Telugu Classics</b><small>Timeless melodies</small></div>
+<div class="card"><div class="cover">🎧</div><b>80s & 90s Hits</b><small>Golden memories</small></div>
+<div class="card"><div class="cover">❤️</div><b>Love Songs</b><small>Romantic favourites</small></div>
+<div class="card"><div class="cover">🔥</div><b>Latest Telugu</b><small>New releases</small></div>
+</div>
+<div class="row" style="justify-content:space-between;margin-top:24px">
+<h2 style="margin-bottom:8px">Your test library</h2>
+<label class="filelabel" for="files">＋ Add licensed MP3</label>
+<input id="files" type="file" accept="audio/*" multiple>
+</div>
+<p class="muted">Add audio files you own or are authorised to use. Selected files stay in this browser session; they are not uploaded to a server.</p>
+<div id="tracks"><p class="muted">No songs added yet. Choose an authorised audio file to test your player.</p></div>
+<footer>VIBE VAULT • Independent Telugu music project<br>Music rights belong to their respective owners. Credits do not replace permission.</footer>
+</main>
+<div class="player">
+<div class="playerinner">
+<button class="playbtn" id="toggle" aria-label="Play or pause">▶</button>
+<div class="grow" id="now">Nothing playing</div>
+<div class="controls"><input id="seek" type="range" min="0" max="100" value="0"><div id="time"><span id="elapsed">0:00</span><span id="duration">0:00</span></div></div>
+</div>
+</div>
+<audio id="audio"></audio>
+<script>
+const audio=document.getElementById('audio'), files=document.getElementById('files'), tracks=document.getElementById('tracks');
+const search=document.getElementById('search'), now=document.getElementById('now'), toggle=document.getElementById('toggle');
+const seek=document.getElementById('seek'); let library=[], current=-1;
+const fmt=s=>{if(!Number.isFinite(s))return '0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')};
+function render(){
+ const q=search.value.trim().toLowerCase();
+ const shown=library.map((x,i)=>({...x,i})).filter(x=>x.name.toLowerCase().includes(q));
+ tracks.innerHTML='';
+ if(!shown.length){tracks.innerHTML='<p class="muted">'+(library.length?'No matching songs.':'No songs added yet.')+'</p>';return}
+ shown.forEach(x=>{
+  const el=document.createElement('div');el.className='track';
+  const info=document.createElement('div');info.className='grow';
+  const n=document.createElement('div');n.className='name';n.textContent=x.name;
+  const s=document.createElement('div');s.className='sub';s.textContent='Local test audio • '+(x.file.type||'audio');
+  info.append(n,s);const b=document.createElement('button');b.textContent='Play';b.onclick=()=>play(x.i);
+  el.append(info,b);tracks.append(el);
+ });
+}
+function play(i){current=i;audio.src=library[i].url;audio.play().catch(()=>{});now.textContent=library[i].name;toggle.textContent='Ⅱ';}
+files.addEventListener('change',e=>{
+ [...e.target.files].forEach(file=>{if(file.type.startsWith('audio/'))library.push({name:file.name.replace(/\.[^.]+$/,''),file,url:URL.createObjectURL(file)});});
+ render(); if(current<0&&library.length)now.textContent='Ready: '+library[0].name;
+});
+search.addEventListener('input',render);
+toggle.onclick=()=>{if(!audio.src){if(library.length)play(0);return}if(audio.paused){audio.play();toggle.textContent='Ⅱ'}else{audio.pause();toggle.textContent='▶'}};
+audio.addEventListener('timeupdate',()=>{seek.value=audio.duration?audio.currentTime/audio.duration*100:0;document.getElementById('elapsed').textContent=fmt(audio.currentTime);document.getElementById('duration').textContent=fmt(audio.duration)});
+seek.addEventListener('input',()=>{if(audio.duration)audio.currentTime=seek.value/100*audio.duration});
+audio.addEventListener('ended',()=>{toggle.textContent='▶'});
+</script>
+</body>
+</html>
